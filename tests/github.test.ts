@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { GitHubAPIError } from "../src/errors/index.js";
-import { listRepositories } from "../src/github/operations.js";
+import { listRepositories } from "../src/github/list-repositories.js";
 
 describe("listRepositories", () => {
   it("devuelve repositorios resumidos", async () => {
@@ -36,7 +36,7 @@ describe("listRepositories", () => {
 
     expect(client.rest.repos.listForAuthenticatedUser).toHaveBeenCalledWith({
       affiliation: "owner",
-      per_page: 3,
+      per_page: 100,
       sort: "updated",
     });
   });
