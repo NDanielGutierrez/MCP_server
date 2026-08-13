@@ -1,6 +1,6 @@
 import { toUserMessage } from "../errors/index.js";
 import { createGitHubClient } from "../github/client.js";
-import { listRepositories } from "../github/operations.js";
+import { listRepositories } from "../github/list-repositories.js";
 
 export async function handleListRepositories() {
   try {
