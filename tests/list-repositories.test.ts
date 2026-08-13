@@ -8,7 +8,7 @@ const { createGitHubClientMock, listRepositoriesMock } = vi.hoisted(() => ({
 vi.mock("../src/github/client.js", () => ({
   createGitHubClient: createGitHubClientMock,
 }));
-vi.mock("../src/github/operations.js", () => ({
+vi.mock("../src/github/list-repositories.js", () => ({
   listRepositories: listRepositoriesMock,
 }));
 
