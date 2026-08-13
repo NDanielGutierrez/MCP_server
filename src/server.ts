@@ -1,8 +1,14 @@
-import "dotenv/config";
+import { fileURLToPath } from "url";
+import { dirname, resolve } from "path";
+import dotenv from "dotenv";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { listRepositoriesSchema } from "./schemas/index.js";
 import { handleListRepositories } from "./tools/list-repositories.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+dotenv.config({ path: resolve(__dirname, "../.env") });
 
 const server = new McpServer({
   name: "github-automation-mcp",
