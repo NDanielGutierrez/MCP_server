@@ -470,3 +470,47 @@ npx.cmd @modelcontextprotocol/inspector node dist/server.js
 ## Estado del proyecto
 
 Las cinco tools obligatorias están implementadas y verificadas en MCP Inspector. `list_repositories` también fue probado desde Claude Desktop. Los tests unitarios se ejecutan con Vitest y la compilación se realiza con TypeScript.
+
+## Diagrama de FLujo
+
+```mermaid
+flowchart TD
+    A["1. Usuario escribe un prompt<br/>en Antigravity o Claude Desktop"]
+    B["2. LLM + cliente MCP<br/>elige create_repository"]
+    C["3. src/server.ts<br/>encuentra la tool registrada"]
+    D["4. src/schemas/index.ts<br/>createRepositorySchema valida name y description"]
+    E{"¿Input válido?"}
+    V["MCP devuelve error de validación<br/>GitHub no recibe ninguna llamada"]
+
+    F["5. src/tools/create-repository.ts<br/>handleCreateRepository(input)"]
+    G["6. src/github/client.ts<br/>createGitHubClient() lee GITHUB_TOKEN"]
+    H{"¿Token disponible?"}
+    I["src/errors/index.ts<br/>AuthenticationError → mensaje claro"]
+
+    J["7. src/github/create-repository.ts<br/>createRepository(client, input)"]
+    K["8. src/utils/retry.ts<br/>withRetry ejecuta la operación"]
+    L["9. Octokit llama a GitHub API<br/>repos.createForAuthenticatedUser()"]
+    M{"¿GitHub responde correctamente?"}
+
+    N["Convierte respuesta a RepositorySummary"]
+    O["Vuelve a src/tools/create-repository.ts"]
+    P["Respuesta MCP:<br/>nombre y URL del repositorio"]
+    Q["10. LLM comunica el resultado<br/>al usuario"]
+
+    R{"¿Error temporal?<br/>red, 429 o 5xx"}
+    S{"¿Quedan intentos?<br/>máximo 3"}
+    T["Espera con backoff exponencial<br/>1 s → 2 s"]
+    U["src/errors/index.ts<br/>GitHubAPIError o NetworkError<br/>→ mensaje claro para el LLM"]
+
+    A --> B --> C --> D --> E
+    E -- "No" --> V
+    E -- "Sí" --> F --> G --> H
+    H -- "No" --> I
+    H -- "Sí" --> J --> K --> L --> M
+    M -- "Sí" --> N --> O --> P --> Q
+    M -- "No" --> R
+    R -- "Sí" --> S
+    S -- "Sí" --> T --> L
+    S -- "No" --> U
+    R -- "No" --> U
+```
